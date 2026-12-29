@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `photocraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.photocraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/sankasi-photo-editor.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.photocraft
+APP_ID=sankasi-photo-editor
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -70,7 +70,7 @@ case "${1-}" in
   # plain version query answers without touching any profile.
   --launch-profile | --version | -V) exec /app/libexec/photocraft-bin "$@" ;;
 esac
-profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.photocraft.nightly/data}"
+profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/sankasi-photo-editor.nightly/data}"
 exec /app/libexec/photocraft-bin \
   --launch-profile nightly-v1 --profile-root "$profile_base/photocraft-nightly" -- "$@"
 WRAPPER

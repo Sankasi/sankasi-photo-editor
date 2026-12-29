@@ -284,3 +284,8 @@ Source: https://crates.io/crates/sysinfo/0.39.6 and https://github.com/Guillaume
 
 The MIT permission and warranty terms are retained in LICENSE-MIT; Apache-2.0 terms
 are retained in LICENSE-APACHE. These published packages contain no separate NOTICE file.
+
+Sankasi: based on photocraft by the ArtCraft Team, modified by Sankasi.
+Updates come only through the Sankasi apt repository; the in-app
+self-updater is disabled. The upstream commit is recorded in the
+package version.

@@ -16,7 +16,7 @@ maintainer: ${PHOTOCRAFT_MAINTAINER}
 vendor: Learning Machines LLC
 homepage: https://getartcraft.com/apps/photocraft
 license: MIT OR Apache-2.0
-description: |-
+description: Photo Editor by Sankasi (based on photocraft by the ArtCraft Team)
   Open-source, native image editor with familiar, professional tools.
   Layers, masks, adjustment layers, layer styles, type and brushes; opens and
   saves layered PSD/PSB files; 8/16/32-bit documents; GPU compositing (wgpu).

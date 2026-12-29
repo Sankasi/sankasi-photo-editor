@@ -590,7 +590,7 @@ fn main() -> eframe::Result {
     let logger = logging::install();
     crash_guard::install_hook();
     #[cfg(not(target_arch = "wasm32"))]
-    if !launch_profile::current().is_nightly()
+    if false
         && let Some(done) = craft_update::self_update::finish(&photocraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
         if let Err(e) = done {
@@ -973,7 +973,7 @@ fn main() -> eframe::Result {
             // switch (Settings › AI agents) is the one consent; without it, as before, a Control
             // Port saved in the preferences. The launch flags (`--control`) manage the connection
             // for the whole run instead.
-            if !launch_profile::current().is_nightly() {
+            if false {
                 app.services.agent_switch = Some(craft::automation::agents::AgentSwitch::watch(photocraft_automation::agent_link::LAUNCHER_APP_ID, {
                     let ctx = cc.egui_ctx.clone();
                     move || ctx.request_repaint()
@@ -1195,7 +1195,7 @@ mod tests {
     /// on Wayland, and gives a Flatpak the `flatpak override` command.
     #[test]
     fn the_x11_unavailable_notice_names_the_flatpak_override() {
-        let command = "flatpak override --user --nosocket=wayland --socket=x11 ai.storyteller.photocraft";
+        let command = "flatpak override --user --nosocket=wayland --socket=x11 sankasi-photo-editor";
         let (title, lines) = super::x11_unavailable_notice(Some(command));
         assert_eq!(title, "X11 isn't available");
         assert_eq!(lines.len(), 2);
@@ -1588,7 +1588,7 @@ mod tests {
     /// so it has to be the class the window carries: the app id, on Wayland and X11 alike.
     #[test]
     fn the_desktop_entry_names_the_window_class() {
-        let entry = include_str!("../../../packaging/linux/ai.storyteller.photocraft.desktop");
+        let entry = include_str!("../../../packaging/linux/sankasi-photo-editor.desktop");
         let class = entry.lines().find_map(|line| line.strip_prefix("StartupWMClass="));
         assert_eq!(class, Some(super::os_window::APP_ID));
     }
@@ -1603,7 +1603,7 @@ mod tests {
         let rev = std::fs::read_to_string(root.join("craft-i18n.rev")).unwrap();
         let rev = rev.trim();
         assert!(rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()), "craft-i18n.rev holds one full SHA: {rev:?}");
-        for manifest in ["ai.storyteller.photocraft.yml", "ai.storyteller.photocraft.bundle.yml"] {
+        for manifest in ["sankasi-photo-editor.yml", "sankasi-photo-editor.bundle.yml"] {
             let text = std::fs::read_to_string(root.join("packaging/linux/flatpak").join(manifest)).unwrap();
             let source = text.split("url: https://github.com/storytold/craft-i18n").nth(1).unwrap_or_else(|| panic!("{manifest}: a craft-i18n git source"));
             let source = source.split("- type:").next().unwrap_or(source);
