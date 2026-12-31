@@ -26,12 +26,29 @@ use serde_json::{Value, json};
 use crate::driver::{Backend, Dispatch, Event, NativeMenu};
 use crate::model::{Builtin, ItemKind, Menu, MenuBar, Node, native_id};
 
+/// The runtime directory: `XDG_RUNTIME_DIR`, or `/run/user/<uid>` when the
+/// session did not set it (a launch from a script or a test harness often
+/// does not), so the menu still lands where the top bar looks.
+#[cfg(unix)]
+fn runtime_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(dir));
+    }
+    let status = fs::read_to_string("/proc/self/status").ok()?;
+    let uid = status.lines().find_map(|line| line.strip_prefix("Uid:")).and_then(|rest| rest.split_whitespace().next())?;
+    Some(PathBuf::from(format!("/run/user/{uid}")))
+}
+
+#[cfg(not(unix))]
+fn runtime_dir() -> Option<PathBuf> {
+    std::env::var_os("XDG_RUNTIME_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
 /// Whether this process runs in a Sankasi session.
 pub fn in_sankasi_session() -> bool {
     let names_sankasi = |v: std::ffi::OsString| v.to_string_lossy().to_ascii_lowercase().contains("sankasi");
-    (std::env::var_os("XDG_CURRENT_DESKTOP").is_some_and(names_sankasi)
-        || std::env::var_os("XDG_SESSION_DESKTOP").is_some_and(names_sankasi))
-        && std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|v| !v.is_empty())
+    (std::env::var_os("XDG_CURRENT_DESKTOP").is_some_and(names_sankasi) || std::env::var_os("XDG_SESSION_DESKTOP").is_some_and(names_sankasi))
+        && runtime_dir().is_some()
 }
 
 /// Install the Sankasi menu for `bar`. `None` off Sankasi or when the files cannot be made.
@@ -40,20 +57,21 @@ pub fn install(ctx: &egui::Context, bar: &MenuBar, app_id: &str) -> Option<Nativ
         return None;
     }
     let app_id = app_id.to_owned();
-    let runtime = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?);
+    let Some(runtime) = runtime_dir() else { return None };
     let model = runtime.join("sankasi/app-menus").join(format!("{app_id}.json"));
     let inbox = runtime.join("sankasi/app-commands").join(&app_id);
-    fs::create_dir_all(model.parent()?).ok()?;
-    fs::create_dir_all(inbox.parent()?).ok()?;
-    if !inbox.exists() {
-        // std has no mkfifo and the workspace forbids unsafe code: the coreutils program makes it.
-        let made = std::process::Command::new("mkfifo").arg(&inbox).status().ok()?;
-        if !made.success() {
-            return None;
-        }
+    if fs::create_dir_all(model.parent()?).is_err() || fs::create_dir_all(inbox.parent()?).is_err() {
+        return None;
+    }
+    if !make_fifo(&inbox) {
+        eprintln!("sankasi menu: could not make the command FIFO at {}", inbox.display());
+        return None;
     }
     let (tx, rx) = channel();
-    let fifo = fs::OpenOptions::new().read(true).write(true).open(&inbox).ok()?;
+    let Ok(fifo) = fs::OpenOptions::new().read(true).write(true).open(&inbox) else {
+        eprintln!("sankasi menu: could not open the command FIFO at {}", inbox.display());
+        return None;
+    };
     let wake = ctx.clone();
     std::thread::Builder::new()
         .name("sankasi-menu-commands".into())
@@ -71,6 +89,32 @@ pub fn install(ctx: &egui::Context, bar: &MenuBar, app_id: &str) -> Option<Nativ
     let mut backend = Sankasi { app_id, model, targets: HashMap::new(), written: String::new(), rx, dispatch: None, ctx: ctx.clone() };
     backend.sync(bar);
     Some(NativeMenu::new(Box::new(backend)))
+}
+
+/// Make `path` a FIFO, replacing a stale non-FIFO left by an earlier run.
+/// In-process, so a launch with no `mkfifo` on its PATH still gets a FIFO.
+#[cfg(unix)]
+fn make_fifo(path: &std::path::Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::FileTypeExt;
+    if let Ok(meta) = fs::metadata(path) {
+        if meta.file_type().is_fifo() {
+            return true;
+        }
+        let _ = fs::remove_file(path);
+    }
+    #[allow(unsafe_code)]
+    let made = unsafe { libc::mkfifo(path.as_os_str().as_bytes().as_ptr() as *const libc::c_char, 0o600) };
+    if made == 0 {
+        return true;
+    }
+    // Fall back to the coreutils program if the call failed for another reason.
+    std::process::Command::new("mkfifo").arg(path).status().is_ok_and(|s| s.success())
+}
+
+#[cfg(not(unix))]
+fn make_fifo(_path: &std::path::Path) -> bool {
+    false
 }
 
 /// What choosing an item reports.

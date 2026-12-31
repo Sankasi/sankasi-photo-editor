@@ -22,6 +22,7 @@ craft-theme-store = { workspace = true }
 craft-ui = { workspace = true }
 craft-window = { workspace = true, features = ["appkit"] }
 egui = { workspace = true }
+libc = "0.2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 

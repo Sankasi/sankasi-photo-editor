@@ -94,6 +94,22 @@ pub fn install(ctx: &egui::Context, app: &mut PhotocraftApp) -> Option<NativeMen
 /// Before the frame: reads the menu's events and fires the clicks the gate allows into the runtime.
 /// Key equivalents reach egui as key presses inside craft-menu's driver.
 pub fn poll(app: &mut PhotocraftApp, ctx: &egui::Context) {
+    if app.services.native_menu.is_none() {
+        // The first install can fail before the runtime directory exists; retry
+        // (throttled) so one early failure does not leave the top bar without a
+        // menu — and the command FIFO without a reader — for the whole session.
+        use std::sync::Mutex;
+        use std::time::{Duration, Instant};
+        static LAST_RETRY: Mutex<Option<Instant>> = Mutex::new(None);
+        let mut last = LAST_RETRY.lock().unwrap_or_else(|e| e.into_inner());
+        if last.is_none_or(|t| t.elapsed() >= Duration::from_millis(500)) {
+            *last = Some(Instant::now());
+            if crate::panels::title_bar::on_sankasi() {
+                app.services.native_menu = install(ctx, app);
+            }
+        }
+        return;
+    }
     let Some(native) = app.services.native_menu.as_mut() else { return };
     native.poll(ctx);
     let clicks = native.take_clicks(ctx);
