@@ -61,15 +61,16 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     container: debian:trixie
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       # the tests do not need the shipped build's thin LTO and single code unit: they compile about twice as fast without
       CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       CARGO_PROFILE_RELEASE_DEBUG: "0"
-      # The photocraft-ui-egui test compile is killed (SIGKILL) when many
-      # crates compile at once on the runner: two at a time keeps the peak down.
-      CARGO_BUILD_JOBS: "2"
+      # The photocraft-ui-egui test compile is killed (SIGKILL, out of memory)
+      # when two big crates compile at once on the runner: one at a time keeps
+      # the peak down, at the cost of a longer build.
+      CARGO_BUILD_JOBS: "1"
     steps:
       - name: System packages
         run: |
