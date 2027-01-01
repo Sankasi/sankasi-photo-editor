@@ -2148,6 +2148,7 @@ dependencies = [
  "craft-ui",
  "craft-window",
  "egui",
+ "libc",
  "serde",
  "serde_json",
 ]
