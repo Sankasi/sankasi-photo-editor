@@ -92,7 +92,7 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, c
         links.push(AboutLink::new(tl!("Report a problem"), crate::links::ISSUES));
     }
     let version = if nightly { nightly_about_version(&version, commit) } else { version };
-    AboutInfo::new(crate::os_window::name_for(identity), tl!("Photo Editor — an open-source, native image editor written in Rust. Based on PhotoCraft by the ArtCraft Team, modified by Sankasi."), version)
+    AboutInfo::new(crate::os_window::name_for(identity), tl!("Photo Editor — an open-source, native image editor written in Rust."), version)
         .links(links)
         .built_with("egui · wgpu")
 }
@@ -139,9 +139,9 @@ mod nightly_about_tests {
         assert_eq!(info.version, expected.version);
         assert_eq!(
             info.links.iter().map(|link| link.url.as_str()).collect::<Vec<_>>(),
-            [crate::links::APP_PAGE, crate::links::GITHUB, crate::links::ARTCRAFT_WEBSITE]
+            [crate::links::APP_PAGE]
         );
-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
+        assert!(info.community.is_none());
     }
 
     #[test]
@@ -152,9 +152,9 @@ mod nightly_about_tests {
         let expected = AboutInfo::new("Photo Editor Nightly", "", nightly_about_version(version, Some(commit)));
         assert_eq!(info.app_name, expected.app_name);
         assert_eq!(info.version, expected.version);
-        assert_eq!(info.links.len(), 4);
+        assert_eq!(info.links.len(), 2);
         assert_eq!(info.links.last().unwrap().url, crate::links::ISSUES);
-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
+        assert!(info.community.is_none());
     }
 
     #[test]

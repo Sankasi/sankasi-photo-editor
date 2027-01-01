@@ -1,5 +1,5 @@
-//! #15527: the Home screen uses the framework's Home layout, with Home and Learn in a left rail beside the content,
-//! the community links at the bottom of that rail and the PhotoCraft title above the page.
+//! The Home screen uses the framework's Home layout, with only the Home link in a left rail beside the
+//! content and the Photo Editor title above the page. No upstream links, account or social pages.
 use crate::PhotocraftApp;
 use crate::theme::AppTheme;
 use craft::theme::{Rgba, contrast_ratio};
@@ -30,21 +30,17 @@ fn rect(h: &H, label: &str) -> egui::Rect {
 }
 
 #[test]
-fn home_and_the_links_sit_in_a_rail_left_of_the_content_at_desktop_width() {
+fn home_rail_shows_only_home_and_no_upstream_links() {
     let h = harness();
     let hint = rect(&h, DROP_HINT);
     let title = rect(&h, "Photo Editor");
-    for label in ["Home", "Learn", "Website", "Discord", "GitHub"] {
-        let link = rect(&h, label);
-        assert!(link.right() <= hint.left(), "{label} {link:?} must be in the rail left of the drop hint {hint:?}");
-        assert!(link.right() <= title.left(), "{label} {link:?} must be left of the title {title:?}");
-    }
-    assert!(rect(&h, "Home").bottom() <= rect(&h, "Learn").top(), "Learn follows Home");
-    let middle = h.ctx.content_rect().center().y;
-    for label in ["Website", "Discord", "GitHub"] {
-        assert!(rect(&h, label).top() > middle, "{label} sits at the bottom of the rail");
-    }
+    let home = rect(&h, "Home");
+    assert!(home.right() <= hint.left(), "Home {home:?} must be in the rail left of the drop hint {hint:?}");
+    assert!(home.right() <= title.left(), "Home {home:?} must be left of the title {title:?}");
     assert!(title.bottom() <= hint.top(), "the title is above the page");
+    for label in ["Learn", "Website", "Discord", "GitHub"] {
+        assert!(h.query_all_by_label(label).next().is_none(), "{label} must not appear on the Sankasi start screen");
+    }
 }
 
 /// The fill Home stands on: the topmost plain rectangle over most of the window (the theme's dot pattern is a textured

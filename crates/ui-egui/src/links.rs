@@ -1,6 +1,5 @@
 //! Community and project links: the Help menu, the About dialog, the start screen and the title
-//! bar all open these. URLs follow the crafting-app pattern (`getartcraft.com/apps/<app>`,
-//! `github.com/storytold/<app>`).
+//! bar all open these. Every link is Sankasi's own; no upstream name, account or social page.
 
 use serde_json::{Value, json};
 
@@ -17,7 +16,7 @@ pub const ISSUES: &str = "https://sankasi.com";
 pub const SMART_OBJECT_HELP: &str = "https://sankasi.com";
 /// The user guide page about painting on a type layer (`docs/user/guides/paint-on-a-type-layer.md`), which the painting
 /// tools' rasterize question opens with Learn More (#28508).
-pub const TYPE_LAYER_HELP: &str = "https://getartcraft.com/docs/photocraft/guides/paint-on-a-type-layer";
+pub const TYPE_LAYER_HELP: &str = "https://sankasi.com";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
 pub const COMMANDS: &[(&str, &str)] =
