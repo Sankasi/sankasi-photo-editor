@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WiX source for the Windows installer. The shortcuts are plain links to
+     the exe (its embedded icon), so they survive major upgrades; the
+     product icon is the .ico next to the exe. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/xsd">
+  <Product Id="*" Name="Photo Editor" Language="1033" Version="0.24.6.0"
+           UpgradeCode="{B1A14154-0000-4000-8000-000000000001}">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+    <MediaTemplate EmbedCab="yes" />
+    <Feature Id="Main" Title="Photo Editor" Level="1">
+      <ComponentRef Id="App" />
+    </Feature>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Photo Editor">
+          <Component Id="App" Guid="{B1A14154-0000-4000-8000-000000000002}">
+            <File Id="photocraft.exe" Name="photocraft.exe" Source="photocraft.exe" KeyPath="yes" />
+            <File Id="photocraft.ico" Name="photocraft.ico" Source="photocraft.ico" />
+            <Shortcut Id="StartMenuShortcut" Name="Photo Editor"
+                     Directory="ProgramMenuFolder" Target="[INSTALLFOLDER]photocraft.exe" />
+            <Shortcut Id="DesktopShortcut" Name="Photo Editor"
+                     Directory="DesktopFolder" Target="[INSTALLFOLDER]photocraft.exe" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Property Id="ARPPRODUCTICON" Value="photocraft.ico" />
+    <Icon Id="photocraft.ico" SourceFile="photocraft.ico" />
+  </Product>
+</Wix>
