@@ -67,6 +67,9 @@ jobs:
       CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       CARGO_PROFILE_RELEASE_DEBUG: "0"
+      # The photocraft-ui-egui test compile is killed (SIGKILL) when many
+      # crates compile at once on the runner: two at a time keeps the peak down.
+      CARGO_BUILD_JOBS: "2"
     steps:
       - name: System packages
         run: |
